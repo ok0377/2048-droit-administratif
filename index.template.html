@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>2048 — Les grands noms du droit public</title>
+<style>
+:root{--bleu:#0b2a5b;--bleu2:#1d4ea1;--clair:#e8f0fb;--plateau:#12356f;--case:#1b4585;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:linear-gradient(160deg,#eaf1fc,#cfdcf3);font-family:Georgia,"Times New Roman",serif;color:var(--bleu);min-height:100%}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1{font-size:34px;margin:0;line-height:1}
+h1 small{display:block;font-size:13px;font-weight:normal;opacity:.75;margin-top:6px;font-style:italic}
+.scores{display:flex;gap:6px}
+.box{background:var(--bleu);color:#fff;border-radius:6px;padding:5px 12px;text-align:center;min-width:64px}
+.box span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.box b{font-size:19px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:14px 0 12px;font-size:14px;gap:8px}
+.bar>span{flex:1 1 180px}
+button{padding:8px 11px}
+button{white-space:nowrap;font-family:inherit;background:var(--bleu2);color:#fff;border:0;border-radius:6px;padding:9px 14px;font-size:14px;cursor:pointer}
+button:hover{background:var(--bleu)}
+button:disabled{opacity:.4;cursor:default;background:var(--bleu2)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#plateau{contain:layout paint;position:relative;background:var(--plateau);border-radius:10px;padding:8px;touch-action:none;aspect-ratio:1/1;user-select:none}
+.grille{position:absolute;inset:8px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px}
+.grille div{background:var(--case);border-radius:6px;opacity:.55}
+#tuiles{position:absolute;inset:8px}
+.tuile{position:absolute;left:0;top:0;width:calc((100% - 24px)/4);height:calc((100% - 24px)/4);border-radius:6px;overflow:hidden;
+ transition:translate .12s ease-out;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.photo{background-size:cover;background-position:50% 12%;background-repeat:no-repeat;pointer-events:none}
+.tuile .photo{width:100%;height:100%}
+.tuile .val{position:absolute;top:3px;left:3px;background:rgba(11,42,91,.88);color:#fff;font:bold 13px/1 Georgia,serif;padding:3px 6px;border-radius:4px}
+.tuile .nom{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(5,20,50,.92));color:#fff;font-size:10.5px;line-height:1.15;padding:14px 4px 4px;text-align:center}
+.tuile.nouvelle{animation:apparait .18s ease-out}
+.tuile.fusion{animation:pop .2s ease-out}
+.tuile.max{box-shadow:0 0 0 3px #f2c200}
+@keyframes apparait{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
+@keyframes pop{0%{scale:1}50%{scale:1.18}100%{scale:1}}
+#voile{position:absolute;inset:0;border-radius:10px;background:rgba(11,42,91,.82);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px;z-index:5}
+#voile.on{display:flex}
+#voile h2{margin:0;font-size:28px}
+#voile p{margin:0;font-size:15px;line-height:1.4;max-width:100%}
+#voile .photo{width:120px;height:120px;border-radius:50%;border:4px solid #f2c200}
+.legende{margin-top:22px}
+.legende h3{font-size:16px;margin:0 0 8px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.carte{display:flex;gap:8px;align-items:center;background:#fff;border-radius:8px;padding:5px;font-size:12px;line-height:1.2;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.carte .photo{width:38px;height:38px;border-radius:5px;flex:none}
+.photo.vide{display:flex;align-items:center;justify-content:center;background:#c5d3ea;color:#1d4ea1;font-weight:bold;font-size:18px}
+.carte b{color:var(--bleu2)}
+.carte.cache span{opacity:.4}
+footer{margin-top:22px;font-size:12px;opacity:.85;line-height:1.5}
+footer a{color:var(--bleu2)}
+@media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile.nouvelle,.tuile.fusion{animation:none}}
+@media(max-width:380px){h1{font-size:27px}.tuile .nom{font-size:9px}}
+/*IMAGES*/
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>2048<small>Les grands noms du droit public</small></h1>
+  <div class="scores"><div class="box"><span>Score</span><b id="score">0</b></div><div class="box"><span>Record</span><b id="record">0</b></div></div>
+</header>
+<div class="bar">
+  <span>Fusionnez les portraits pour découvrir <b>toutes les figures</b>.</span>
+  <div class="btns"><button id="annuler" title="Annuler le dernier coup (Ctrl/Cmd + Z)">↶ Retour</button><button id="abandon" title="Abandonner la partie">Abandonner</button><button id="nouveau">Nouvelle partie</button></div>
+</div>
+<div id="plateau">
+  <div class="grille"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div id="tuiles"></div>
+  <div id="voile"></div>
+</div>
+<section class="legende">
+  <h3>Panthéon de la partie</h3>
+  <div class="liste" id="liste"></div>
+</section>
+<footer>
+  Flèches du clavier, ou glissez le doigt sur le plateau. Portraits issus de Wikimedia Commons (domaine public ou licences libres) et du site de l'université Paris-Panthéon-Assas ;
+  <a href="credits.html">voir les crédits et les licences</a>.
+</footer>
+</main>
+<script>
+const FIGURES = {
+  2:   {nom:"Montesquieu",         img:"montesquieu", dates:"1689-1755", note:"L'Esprit des lois"},
+  4:   {nom:"Tocqueville",         img:"tocqueville", dates:"1805-1859", note:"La centralisation administrative"},
+  8:   {nom:"Jean Rivero",         img:"rivero",      dates:"1910-2001", note:"Droit administratif ; Les libertés publiques"},
+  16:  {nom:"Édouard Laferrière",  img:"laferriere",  dates:"1841-1901", note:"Traité de la juridiction administrative"},
+  32:  {nom:"Maurice Hauriou",     img:"hauriou",     dates:"1856-1929", note:"Précis de droit administratif"},
+  64:  {nom:"Léon Duguit",         img:"duguit",      dates:"1859-1928", note:"L'école du service public"},
+  128: {nom:"Gaston Jèze",         img:"jeze",        dates:"1869-1953", note:"Les principes généraux du droit administratif"},
+  256: {nom:"Michel Debré",        img:"debre",       dates:"1912-1996", note:"La Constitution de 1958"},
+  512: {nom:"René Chapus",         img:"chapus",      dates:"1927-2012", note:"Droit administratif général"},
+  1024:{nom:"Bertrand Seiller",    img:"seiller",     dates:"",          note:"Professeur à Paris-Panthéon-Assas"},
+  2048:{nom:"Benoît Plessix",      img:"plessix",     dates:"",          note:"Professeur à Paris-Panthéon-Assas"},
+  4096:{nom:"Jean Romieu",        img:"romieu",      dates:"1858-1953", note:"Commissaire du gouvernement (arrêts Terrier, Feutry)"},
+  8192:{nom:"Marceau Long",        img:"long",        dates:"1926-2016", note:"Vice-président du Conseil d'État"}
+};
+const N = 4, CLE = "partie2048droit";
+let grille, tuiles, score, record = +localStorage.getItem("rec2048droit")||0, gagne=false, continuer=false, id=0, fini=false, histo=[], occupe=false, abandonne=false;
+const $ = s => document.querySelector(s);
+const zoneTuiles = $("#tuiles"), voile = $("#voile");
+
+function nouvelle(){
+  grille = Array.from({length:N},()=>Array(N).fill(null));
+  zoneTuiles.innerHTML=""; score=0; gagne=false; continuer=false; fini=false; histo=[]; occupe=false; abandonne=false;
+  voile.className=""; voile.innerHTML="";
+  ajouter(); ajouter(); maj(); legende(); sauver();
+}
+function instantane(){
+  const t=[]; for(const row of grille)for(const x of row)if(x)t.push({r:x.r,c:x.c,v:x.val});
+  return {t,s:score,g:gagne,c:continuer};
+}
+function valide(d){
+  if(!d||!Array.isArray(d.t)||!d.t.length) return false;
+  const vu=new Set();
+  for(const x of d.t){ if(!(x.r>=0&&x.r<N&&x.c>=0&&x.c<N&&FIGURES[x.v])) return false; const k=x.r*N+x.c; if(vu.has(k)) return false; vu.add(k); }
+  return true;
+}
+function poser(d){
+  grille=Array.from({length:N},()=>Array(N).fill(null)); zoneTuiles.innerHTML="";
+  for(const x of d.t) creer(x.r,x.c,x.v,"");
+  score=+d.s||0; gagne=!!d.g; continuer=!!d.c; fini=false; occupe=false; abandonne=false; voile.className=""; voile.innerHTML="";
+}
+function annuler(){
+  if(occupe||!histo.length) return;
+  poser(histo.pop()); maj(); legende(); sauver();
+}
+function sauver(){
+  const e=fini?(gagne&&!continuer?"gagne":(abandonne?"abandon":"perdu")):"jeu";
+  try{localStorage.setItem(CLE,JSON.stringify({...instantane(),e,h:histo}))}catch(_){}
+}
+function charger(){
+  try{
+    const d=JSON.parse(localStorage.getItem(CLE)); if(!valide(d)) return false;
+    poser(d);
+    histo=Array.isArray(d.h)?d.h.filter(valide).slice(-100):[];
+    maj(); legende();
+    if(d.e==="gagne") victoire(); else if(d.e==="perdu") defaite(); else if(d.e==="abandon") defaite(true);
+    return true;
+  }catch(_){return false}
+}
+function vides(){const v=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!grille[r][c])v.push([r,c]);return v}
+function ajouter(){
+  const v=vides(); if(!v.length) return;
+  const [r,c]=v[Math.floor(Math.random()*v.length)];
+  creer(r,c,Math.random()<.9?2:4,"nouvelle");
+}
+function creer(r,c,val,cls){
+  const el=document.createElement("div"); el.className="tuile "+(cls||"");
+  const t={id:++id,val,r,c,el}; habiller(t); placer(t); zoneTuiles.appendChild(el); grille[r][c]=t; return t;
+}
+function habiller(t){
+  const f=FIGURES[t.val]; t.el.innerHTML=`<div class="photo p-${f.img}" role="img" aria-label="${f.nom}"></div><span class="val">${t.val}</span><span class="nom">${f.nom}</span>`;
+  t.el.classList.toggle("max",t.val>=2048);
+}
+function placer(t){
+  t.el.style.translate=`calc(${t.c} * (100% + 8px)) calc(${t.r} * (100% + 8px))`;
+}
+function bouger(dir){ // 0 gauche,1 haut,2 droite,3 bas
+  if(fini||occupe) return;
+  const avant=instantane();
+  let bouge=false, gain=0;
+  const lignes=[];
+  for(let i=0;i<N;i++){
+    const ligne=[];
+    for(let j=0;j<N;j++){
+      let r,c;
+      if(dir===0){r=i;c=j} else if(dir===2){r=i;c=N-1-j} else if(dir===1){r=j;c=i} else {r=N-1-j;c=i}
+      ligne.push([r,c]);
+    }
+    lignes.push(ligne);
+  }
+  for(const ligne of lignes){
+    const ts=ligne.map(([r,c])=>grille[r][c]).filter(Boolean);
+    const sortie=[]; let k=0;
+    while(k<ts.length){
+      const a=ts[k], b=ts[k+1];
+      if(b && a.val===b.val){ sortie.push({a,b}); k+=2; } else { sortie.push({a}); k++; }
+    }
+    ligne.forEach(([r,c])=>grille[r][c]=null);
+    sortie.forEach((s,idx)=>{
+      const [r,c]=ligne[idx];
+      if(s.b){
+        const nv=s.a.val*2; gain+=nv;
+        s.a.r=r;s.a.c=c; s.b.r=r;s.b.c=c; placer(s.a); placer(s.b);
+        const a=s.a,b=s.b;
+        grille[r][c]=a; a.val=nv; a.fusion=true; a.absorbe=b;
+        bouge=true;
+      } else {
+        const t=s.a; if(t.r!==r||t.c!==c) bouge=true;
+        t.r=r;t.c=c; placer(t); grille[r][c]=t;
+      }
+    });
+  }
+  if(!bouge) return;
+  histo.push(avant); if(histo.length>100) histo.shift(); occupe=true; maj();
+  setTimeout(()=>{
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){const t=grille[r][c];
+      if(t&&t.fusion){t.absorbe.el.remove();t.fusion=false;t.absorbe=null;habiller(t);t.el.classList.remove("fusion","nouvelle");void t.el.offsetWidth;t.el.classList.add("fusion");
+        if(t.val===2048&&!gagne&&!continuer){gagne=true;fini=true}}}
+    ajouter(); score+=gain; if(score>record){record=score;localStorage.setItem("rec2048droit",record)}
+    maj(); legende();
+    if(gagne&&fini&&!continuer) victoire(); else if(!possible()) defaite();
+    occupe=false; maj(); sauver();
+  },125);
+}
+function possible(){
+  if(vides().length) return true;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=grille[r][c].val;
+    if(r+1<N&&grille[r+1][c].val===v)return true; if(c+1<N&&grille[r][c+1].val===v)return true;}
+  return false;
+}
+function maj(){$("#score").textContent=score;$("#record").textContent=record;$("#annuler").disabled=occupe||!histo.length;$("#abandon").disabled=occupe||fini}
+let maxAffiche=-1;
+function legende(){
+  let max=0; for(const row of grille)for(const t of row) if(t&&t.val>max)max=t.val;
+  const connu=+localStorage.getItem("max2048droit")||0;
+  if(max>connu) localStorage.setItem("max2048droit",max); else max=connu;
+  if(max===maxAffiche) return;
+  maxAffiche=max;
+  $("#liste").innerHTML=Object.entries(FIGURES).map(([v,f])=>{
+    const ok=+v<=max;
+    return `<div class="carte ${ok?"":"cache"}">${ok?`<div class="photo p-${f.img}"></div>`:`<div class="photo vide">?</div>`}<span><b>${v}</b> · ${ok?f.nom:"???"}<br>${ok?(f.dates?f.dates+" — ":"")+f.note:"à découvrir"}</span></div>`;}).join("");
+}
+function victoire(t){
+  fini=true; const f=FIGURES[2048];
+  voile.className="on";
+  voile.innerHTML=`<div class="photo p-${f.img}" role="img" aria-label="${f.nom}"></div><h2>Vous avez gagné !</h2><p>Vous avez fait apparaître <b>${f.nom}</b>.<br>Score : ${score}<br><small>Deux figures vous attendent encore, à 4096 et 8192.</small></p><div><button id="suite">Continuer</button> <button id="rejouer">Rejouer</button></div>`;
+  $("#suite").onclick=()=>{voile.className="";voile.innerHTML="";fini=false;continuer=true;sauver()};
+  $("#rejouer").onclick=nouvelle;
+  sauver(); maj();
+}
+function abandonner(){
+  if(fini||occupe) return;
+  histo.push(instantane()); if(histo.length>100) histo.shift();
+  defaite(true); maj();
+}
+function defaite(abandon){
+  fini=true; abandonne=!!abandon; voile.className="on";
+  voile.innerHTML=`<h2>Partie terminée</h2><p>Échec, vous semblez être malheureusement un privatiste.<br><small>${abandon?"Partie abandonnée":"Plus aucun mouvement possible"} · Score : ${score}</small></p><div><button id="retour2">↶ Retour</button> <button id="rejouer">Rejouer</button></div>`;
+  $("#retour2").onclick=annuler;
+  $("#rejouer").onclick=nouvelle;
+  sauver(); maj();
+}
+document.addEventListener("keydown",e=>{
+  const m={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3,q:0,z:1};
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();annuler();return}
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==="u"){annuler();return}
+  if(e.key in m){e.preventDefault();bouger(m[e.key])}
+});
+let dx,dy;
+const pl=$("#plateau");
+pl.addEventListener("touchstart",e=>{dx=e.touches[0].clientX;dy=e.touches[0].clientY},{passive:true});
+pl.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+pl.addEventListener("touchend",e=>{
+  if(dx==null)return; const t=e.changedTouches[0], x=t.clientX-dx, y=t.clientY-dy;
+  if(Math.max(Math.abs(x),Math.abs(y))<24)return;
+  bouger(Math.abs(x)>Math.abs(y)?(x>0?2:0):(y>0?3:1)); dx=null;
+});
+$("#nouveau").onclick=nouvelle;
+$("#annuler").onclick=annuler;
+$("#abandon").onclick=abandonner;
+if(!charger()) nouvelle();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
