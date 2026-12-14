@@ -78,8 +78,8 @@ footer a{color:var(--bleu2)}
 <script>
 const FIGURES = {
   2:   {nom:"Montesquieu",         img:"montesquieu", dates:"1689-1755", note:"L'Esprit des lois"},
-  4:   {nom:"Rousseau",            img:"rousseau",    dates:"1712-1778", note:"Du contrat social"},
-  8:   {nom:"Tocqueville",         img:"tocqueville", dates:"1805-1859", note:"La centralisation administrative"},
+  4:   {nom:"Tocqueville",         img:"tocqueville", dates:"1805-1859", note:"La centralisation administrative"},
+  8:   {nom:"Jean Rivero",         img:"rivero",      dates:"1910-2001", note:"Droit administratif ; Les libertés publiques"},
   16:  {nom:"Édouard Laferrière",  img:"laferriere",  dates:"1841-1901", note:"Traité de la juridiction administrative"},
   32:  {nom:"Maurice Hauriou",     img:"hauriou",     dates:"1856-1929", note:"Précis de droit administratif"},
   64:  {nom:"Léon Duguit",         img:"duguit",      dates:"1859-1928", note:"L'école du service public"},
@@ -89,7 +89,7 @@ const FIGURES = {
   1024:{nom:"Bertrand Seiller",    img:"seiller",     dates:"",          note:"Professeur à Paris-Panthéon-Assas"},
   2048:{nom:"Benoît Plessix",      img:"plessix",     dates:"",          note:"Professeur à Paris-Panthéon-Assas"}
 };
-const N = 4;
+const N = 4, CLE = "partie2048droit";
 let grille, tuiles, score, record = +localStorage.getItem("rec2048droit")||0, gagne=false, continuer=false, id=0, fini=false;
 const $ = s => document.querySelector(s);
 const zoneTuiles = $("#tuiles"), voile = $("#voile");
@@ -98,7 +98,25 @@ function nouvelle(){
   grille = Array.from({length:N},()=>Array(N).fill(null));
   zoneTuiles.innerHTML=""; score=0; gagne=false; continuer=false; fini=false;
   voile.className=""; voile.innerHTML="";
-  ajouter(); ajouter(); maj(); legende();
+  ajouter(); ajouter(); maj(); legende(); sauver();
+}
+function sauver(){
+  const t=[]; for(const row of grille)for(const x of row)if(x)t.push({r:x.r,c:x.c,v:x.val});
+  const e=fini?(gagne&&!continuer?"gagne":"perdu"):"jeu";
+  try{localStorage.setItem(CLE,JSON.stringify({t,s:score,g:gagne,c:continuer,e}))}catch(_){}
+}
+function charger(){
+  try{
+    const d=JSON.parse(localStorage.getItem(CLE)); if(!d||!Array.isArray(d.t)||!d.t.length) return false;
+    const g=Array.from({length:N},()=>Array(N).fill(null));
+    for(const x of d.t){ if(!(x.r>=0&&x.r<N&&x.c>=0&&x.c<N&&FIGURES[x.v]&&!g[x.r][x.c])) return false; g[x.r][x.c]=x.v; }
+    grille=Array.from({length:N},()=>Array(N).fill(null)); zoneTuiles.innerHTML="";
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++) if(g[r][c]) creer(r,c,g[r][c],"");
+    score=+d.s||0; gagne=!!d.g; continuer=!!d.c; fini=false; voile.className=""; voile.innerHTML="";
+    maj(); legende();
+    if(d.e==="gagne") victoire(); else if(d.e==="perdu") defaite();
+    return true;
+  }catch(_){return false}
 }
 function vides(){const v=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!grille[r][c])v.push([r,c]);return v}
 function ajouter(){
@@ -157,9 +175,11 @@ function bouger(dir){ // 0 gauche,1 haut,2 droite,3 bas
   setTimeout(()=>{
     for(let r=0;r<N;r++)for(let c=0;c<N;c++){const t=grille[r][c];
       if(t&&t.fusion){t.absorbe.el.remove();t.fusion=false;t.absorbe=null;habiller(t);t.el.classList.remove("fusion","nouvelle");void t.el.offsetWidth;t.el.classList.add("fusion");
-        if(t.val===2048&&!gagne&&!continuer){gagne=true;victoire(t)}}}
+        if(t.val===2048&&!gagne&&!continuer){gagne=true;fini=true}}}
     ajouter(); score+=gain; if(score>record){record=score;localStorage.setItem("rec2048droit",record)}
-    maj(); legende(); if(!gagne&&!possible()) defaite();
+    maj(); legende();
+    if(gagne&&fini&&!continuer) victoire(); else if(!possible()) defaite();
+    sauver();
   },125);
 }
 function possible(){
@@ -181,13 +201,15 @@ function victoire(t){
   fini=true; const f=FIGURES[2048];
   voile.className="on";
   voile.innerHTML=`<img src="img/${f.img}.jpg" alt="${f.nom}"><h2>Vous avez gagné !</h2><p>Vous avez fait apparaître <b>${f.nom}</b>.<br>Score : ${score}</p><div><button id="suite">Continuer</button> <button id="rejouer">Rejouer</button></div>`;
-  $("#suite").onclick=()=>{voile.className="";voile.innerHTML="";fini=false;continuer=true};
+  $("#suite").onclick=()=>{voile.className="";voile.innerHTML="";fini=false;continuer=true;sauver()};
   $("#rejouer").onclick=nouvelle;
+  sauver();
 }
 function defaite(){
   fini=true; voile.className="on";
   voile.innerHTML=`<h2>Partie terminée</h2><p>Plus aucun mouvement possible.<br>Score : ${score}</p><button id="rejouer">Rejouer</button>`;
   $("#rejouer").onclick=nouvelle;
+  sauver();
 }
 document.addEventListener("keydown",e=>{
   const m={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3,q:0,z:1};
@@ -203,7 +225,7 @@ pl.addEventListener("touchend",e=>{
   bouger(Math.abs(x)>Math.abs(y)?(x>0?2:0):(y>0?3:1)); dx=null;
 });
 $("#nouveau").onclick=nouvelle;
-nouvelle();
+if(!charger()) nouvelle();
 </script>
 </body>
 </html>
