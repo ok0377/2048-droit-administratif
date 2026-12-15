@@ -90,14 +90,19 @@
   if (diag) { // ?diag=1 : affiche ce que l'appareil indique, et journalise ce qui change quand on plie / déplie
     var journal = [], Q = ["(device-posture: continuous)", "(device-posture: folded)", "(device-posture: folded-over)", "(horizontal-viewport-segments: 2)", "(vertical-viewport-segments: 2)", "(orientation: landscape)"];
     var o = null, hms = function () { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2); };
+    var inset = function (c) { var e = document.createElement("div"); e.style.cssText = "position:absolute;visibility:hidden;width:env(safe-area-inset-" + c + ",-1px)"; R.appendChild(e); var w = getComputedStyle(e).width; R.removeChild(e); return w; };
     var show = function () {
-      var p = window.navigator.devicePosture;
-      var t = "iPhone Duo détecté : " + (duo ? "OUI" : "non") + "\nécran (screen) : " + screen.width + "×" + screen.height + "  fenêtre : " + innerWidth + "×" + innerHeight + "  (dpr " + devicePixelRatio + ")\nnavigator.devicePosture : " + (p ? p.type : "absent") + "\n" +
-        Q.map(function (q) { return (mm(q).matches ? "OUI " : "non ") + q; }).join("\n") + "\nmise en page pliée : " + R.classList.contains("plie") + "\n— événements reçus (le plus récent en bas) —\n" + (journal.join("\n") || "(aucun pour l'instant : pliez ou dépliez l'appareil)");
-      if (!o) { o = document.createElement("pre"); o.id = "duo-diag"; o.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;margin:0;padding:8px;background:#fff;color:#000;font:11px/1.3 monospace;white-space:pre-wrap;border-top:2px solid #c00;max-height:55vh;overflow:auto"; (document.body || R).appendChild(o); }
+      var p = window.navigator.devicePosture, v = window.visualViewport, mq = function (q) { return mm(q).matches ? "OUI" : "non"; };
+      var t = "— événements reçus (récent en bas) —\n" + (journal.join("\n") || "(aucun : pliez ou dépliez l'appareil)") +
+        "\n— état —\nDuo détecté " + (duo ? "OUI" : "non") + " | écran " + screen.width + "×" + screen.height + " | fenêtre " + innerWidth + "×" + innerHeight + " | dpr " + devicePixelRatio +
+        "\nexterne " + outerWidth + "×" + outerHeight + " | dispo " + screen.availWidth + "×" + screen.availHeight + " | visualViewport " + (v ? Math.round(v.width) + "×" + Math.round(v.height) + " déc." + Math.round(v.offsetLeft) + "," + Math.round(v.offsetTop) + " éch." + v.scale : "absent") +
+        "\nangle " + (screen.orientation ? screen.orientation.type + " " + screen.orientation.angle : "?") + " | marges sûres h/d/b/g " + inset("top") + " " + inset("right") + " " + inset("bottom") + " " + inset("left") +
+        "\ndevicePosture " + (p ? p.type : "absent") + " | continuous " + mq("(device-posture: continuous)") + " folded " + mq("(device-posture: folded)") + " over " + mq("(device-posture: folded-over)") + " | segments h2 " + mq("(horizontal-viewport-segments: 2)") + " v2 " + mq("(vertical-viewport-segments: 2)") +
+        "\nmise en page pliée : " + R.classList.contains("plie");
+      if (!o) { o = document.createElement("pre"); o.id = "duo-diag"; o.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;margin:0;padding:6px 8px;background:#fff;color:#000;font:10.5px/1.3 monospace;white-space:pre-wrap;border-top:2px solid #c00"; (document.body || R).appendChild(o); }
       o.textContent = t;
     };
-    var note = function (nom) { return function () { var p = window.navigator.devicePosture; journal.push(hms() + " " + nom + " → fenêtre " + innerWidth + "×" + innerHeight + (p ? ", posture " + p.type : "")); if (journal.length > 12) journal.shift(); show(); }; };
+    var note = function (nom) { return function () { var p = window.navigator.devicePosture; journal.push(hms() + " " + nom + " → fenêtre " + innerWidth + "×" + innerHeight + (p ? ", posture " + p.type : "")); if (journal.length > 7) journal.shift(); show(); }; };
     var go = function () {
       show();
       ["resize", "orientationchange", "pageshow", "visibilitychange"].forEach(function (n) { addEventListener(n, note(n)); });
