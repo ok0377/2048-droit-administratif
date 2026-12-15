@@ -69,6 +69,8 @@ button:disabled{opacity:.4;cursor:default;background:var(--bleu2)}
 .liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .carte{display:flex;gap:8px;align-items:center;background:#fff;border-radius:8px;padding:5px;font-size:12px;line-height:1.2;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .carte .photo{width:38px;height:38px;border-radius:5px;flex:none}
+.photo.au-dela{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#ffe27a,#f2c200 55%,#a77c00)}
+.photo.au-dela::after{content:"∞";font-size:34px;color:#0b2a5b}
 .photo.vide{display:flex;align-items:center;justify-content:center;background:var(--vide);color:var(--bleu2);font-weight:bold;font-size:18px}
 .carte b{color:var(--bleu2)}
 .carte.cache span{opacity:.4}
@@ -77,7 +79,7 @@ footer a{color:var(--bleu2)}
 @media(pointer:coarse),(max-width:520px){.tuile .val{opacity:.5}
  /* mobile : visage de Plessix zoomé (150 %) et centré sous le badge ; nombres à 4 chiffres plus petits ; le haut comble avec la même photo agrandie */
  .tuile[data-f="seiller"] .nom{white-space:nowrap;padding-left:1px;padding-right:1px;font-size:max(6.5px,calc((100cqw - 24px) * .027))}
- .tuile[data-c="4"] .val{font-size:8.5px;padding:2px 3px;top:2px;left:2px}
+ .tuile[data-c="4"] .val,.tuile[data-c="5"] .val{font-size:8.5px;padding:2px 3px;top:2px;left:2px}
  .tuile .p-plessix{background-image:var(--i),var(--i);background-size:150% auto,170% auto;background-position:56% calc((100cqw - 24px) * .01),50% 0}}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile.nouvelle,.tuile.fusion{animation:none}}
 @media (min-width:700px) and (min-aspect-ratio:1/1) and (pointer:coarse){
@@ -151,6 +153,10 @@ const QUATRE = {
   tocqueville: {nom:"Tocqueville",    img:"tocqueville", dates:"1805-1859", note:"La centralisation administrative"}
 };
 const N = 4, CLE = "partie2048droit";
+// Au-delà de 8192 (16384, 32768, …) : palier sans portrait, pour que la partie continue
+const AU_DELA = {nom:"Au-delà du Panthéon", img:null, dates:"", note:"Palier ultime"};
+const figure = v => FIGURES[v] || AU_DELA;
+const puissance2 = v => Number.isInteger(v) && v >= 2 && (v & (v - 1)) === 0;
 let grille, tuiles, score, record = +localStorage.getItem("rec2048droit")||0, gagne=false, continuer=false, id=0, fini=false, histo=[], occupe=false, abandonne=false;
 const $ = s => document.querySelector(s);
 const zoneTuiles = $("#tuiles"), voile = $("#voile");
@@ -168,7 +174,7 @@ function instantane(){
 function valide(d){
   if(!d||!Array.isArray(d.t)||!d.t.length) return false;
   const vu=new Set();
-  for(const x of d.t){ if(!(x.r>=0&&x.r<N&&x.c>=0&&x.c<N&&FIGURES[x.v])) return false; const k=x.r*N+x.c; if(vu.has(k)) return false; vu.add(k); }
+  for(const x of d.t){ if(!(x.r>=0&&x.r<N&&x.c>=0&&x.c<N&&puissance2(x.v))) return false; const k=x.r*N+x.c; if(vu.has(k)) return false; vu.add(k); }
   return true;
 }
 function poser(d){
@@ -205,7 +211,7 @@ function creer(r,c,val,cls){
   const t={id:++id,val,r,c,el}; habiller(t); placer(t); zoneTuiles.appendChild(el); grille[r][c]=t; return t;
 }
 function habiller(t){
-  const f=FIGURES[t.val]; t.el.dataset.c=String(t.val).length; t.el.dataset.f=f.img; t.el.innerHTML=`<div class="photo p-${f.img}" role="img" aria-label="${f.nom}"></div><span class="val">${t.val}</span><span class="nom">${f.nom}</span>`;
+  const f=figure(t.val); t.el.dataset.c=String(t.val).length; t.el.dataset.f=f.img||"au-dela"; t.el.innerHTML=`<div class="photo ${f.img?"p-"+f.img:"au-dela"}" role="img" aria-label="${f.nom}"></div><span class="val">${t.val}</span><span class="nom">${f.nom}</span>`;
   t.el.classList.toggle("max",t.val>=2048);
 }
 function placer(t){
