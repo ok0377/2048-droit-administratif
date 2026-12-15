@@ -18,8 +18,9 @@
 html{background:var(--fond2);min-height:100%}
 body{margin:0;min-height:100dvh;font-family:Georgia,"Times New Roman",serif;color:var(--bleu)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,var(--fond1),var(--fond2))}
-main{max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+main{max-width:520px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t d" "b b" "p p" "l l" "f f";column-gap:10px;align-content:start;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.gauche,.cote{display:contents}
+h1{grid-area:t;align-self:start}.droite{grid-area:d}.bar{grid-area:b}#plateau{grid-area:p}.legende{grid-area:l}footer{grid-area:f}
 h1{font-size:34px;margin:0;line-height:1}
 h1 small{display:block;font-size:13px;font-weight:normal;opacity:.75;margin-top:6px;font-style:italic}
 .droite{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -84,23 +85,27 @@ footer a{color:var(--bleu2)}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile.nouvelle,.tuile.fusion{animation:none}}
 /* Écran déplié : une seule colonne (titre, barre d'outils, plateau, panthéon). Le bouton « Semi-ouvert » (écran assez large seulement)
    répartit le contenu de part et d'autre de la pliure : Safari ne signale pas la posture de l'appareil, d'où ce réglage manuel. */
-.pli{display:none;font-size:12px;padding:4px 9px;background:transparent;color:var(--bleu);border:1px solid var(--bleu2)}
-.pli[aria-pressed=true]{background:var(--bleu2);color:#fff}
-@media(min-width:640px){.pli{display:block}}
-/* pliure verticale (appareil en paysage) : plateau dans la moitié gauche, le reste dans la moitié droite ; 36 px de part et d'autre de la ligne de pliure restent vides */
+button.pli{display:none;font-size:12px;padding:4px 9px;background:transparent;color:var(--bleu);border:1px solid var(--bleu2)}
+button.pli[aria-pressed=true]{background:var(--bleu2);color:#fff}
+@media(min-width:640px){button#pli{display:block}}
+/* pliure verticale (appareil en paysage) : titre + plateau dans la moitié gauche, scores + barre + panthéon dans la moitié droite
+   (bouton « Inverser » pour les échanger) ; 36 px de part et d'autre de la ligne de pliure restent vides */
 @media(min-width:640px) and (orientation:landscape){
- html.pli main{max-width:none;margin:0;display:grid;grid-template-columns:1fr 1fr;align-content:start;
-  grid-template-areas:"p h" "p b" "p l" "p f";grid-template-rows:auto auto auto 1fr}
- html.pli header{grid-area:h;margin-left:18px}html.pli .bar{grid-area:b;margin:14px 0 12px 18px}
- html.pli #plateau{grid-area:p;width:min(calc(100% - 18px),calc(100dvh - 24px));margin:0 18px 0 0;justify-self:center}
- html.pli .legende{grid-area:l;margin-left:18px}html.pli footer{grid-area:f;margin-left:18px}
+ html.pli main{max-width:none;margin:0;grid-template-columns:1fr 1fr;grid-template-areas:none;column-gap:0;align-items:start}
+ html.pli .gauche,html.pli .cote{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0}
+ html.pli .gauche{padding-right:18px}html.pli .cote{padding-left:18px}
+ html.pli.inverse .gauche{order:2;padding:0 0 0 18px}html.pli.inverse .cote{order:1;padding:0 18px 0 0}
+ html.pli h1,html.pli .droite,html.pli .bar,html.pli #plateau,html.pli .legende,html.pli footer{grid-area:auto}
+ html.pli .gauche h1{margin-bottom:12px}
+ html.pli #plateau{width:min(100%,calc(100dvh - 118px));justify-self:center}
+ html.pli .cote .droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 14px}
+ html.pli button#inv{display:block}
 }
 /* pliure horizontale (appareil en portrait) : plateau au-dessus de la pliure, le reste en dessous ; position estimée (la barre de Safari décale la pliure) */
 @media(min-width:640px) and (orientation:portrait){
- html.pli main{--haut:calc(41dvh - 16px);max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,520px);justify-content:center;align-content:start;
-  grid-template-areas:"p" "h" "b" "l" "f";grid-template-rows:var(--haut) auto auto auto auto}
- html.pli #plateau{grid-area:p;width:min(100%,calc(var(--haut) - 8px));align-self:start}
- html.pli header{grid-area:h;margin-top:36px}html.pli .bar{grid-area:b}html.pli .legende{grid-area:l}html.pli footer{grid-area:f}
+ html.pli main{--haut:calc(41dvh - 16px);grid-template-areas:"p p" "t d" "b b" "l l" "f f";grid-template-rows:var(--haut) auto auto auto auto}
+ html.pli #plateau{width:min(100%,calc(var(--haut) - 8px));align-self:start}
+ html.pli h1,html.pli .droite{margin-top:36px}
 }
 @media(max-width:360px){button{padding:7px 8px;font-size:12.5px}.btns{gap:5px}}
 @media(max-width:380px){h1{font-size:27px}.tuile .nom{font-size:9px}.tuile .val{font-size:10.5px;padding:2px 4px}}
@@ -123,21 +128,24 @@ footer a{color:var(--bleu2)}
 </head>
 <body>
 <main>
-<header>
-  <h1>2048<small>Les grands noms du droit public</small></h1>
-  <div class="droite"><div class="scores"><div class="box"><span>Score</span><b id="score">0</b></div><div class="box"><span>Record</span><b id="record">0</b></div></div>
-  <div class="palette" id="palette" role="group" aria-label="Couleur du jeu"></div>
-  <button id="pli" class="pli" aria-pressed="false" title="Écran plié : place le plateau d'un côté de la pliure et le reste de l'autre">Semi-ouvert</button></div>
-</header>
-<div class="bar">
-  <span>Fusionnez les portraits pour découvrir <b>toutes les figures</b>.</span>
-  <div class="btns"><button id="annuler" title="Annuler le dernier coup (Ctrl/Cmd + Z)">↶ Retour</button><button id="abandon" title="Abandonner la partie">Abandonner</button><button id="nouveau">Nouvelle partie</button></div>
-</div>
+<div class="gauche">
+<h1>2048<small>Les grands noms du droit public</small></h1>
 <div id="plateau">
   <div class="grille"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
   <div id="tuiles"></div>
   <div id="voile"></div>
 </div>
+</div>
+<div class="cote">
+<div class="droite"><div class="scores"><div class="box"><span>Score</span><b id="score">0</b></div><div class="box"><span>Record</span><b id="record">0</b></div></div>
+  <div class="palette" id="palette" role="group" aria-label="Couleur du jeu"></div>
+  <button id="pli" class="pli" aria-pressed="false" title="Écran plié : place le plateau d'un côté de la pliure et le reste de l'autre">Semi-ouvert</button>
+  <button id="inv" class="pli" title="Intervertir la gauche et la droite (plateau / panthéon)">⇄ Inverser</button></div>
+<div class="bar">
+  <span>Fusionnez les portraits pour découvrir <b>toutes les figures</b>.</span>
+  <div class="btns"><button id="annuler" title="Annuler le dernier coup (Ctrl/Cmd + Z)">↶ Retour</button><button id="abandon" title="Abandonner la partie">Abandonner</button><button id="nouveau">Nouvelle partie</button></div>
+</div>
+
 <section class="legende">
   <div class="legt"><h3>Panthéon de la partie</h3><label>Tuile 4 : <select id="quatre" aria-label="Figure de la tuile 4"><option value="tawil">Emmanuel Tawil</option><option value="tocqueville">Tocqueville</option></select></label></div>
   <div class="liste" id="liste"></div>
@@ -146,6 +154,7 @@ footer a{color:var(--bleu2)}
   Flèches du clavier, ou glissez le doigt sur le plateau. Portraits issus de Wikimedia Commons (domaine public ou licences libres) et du site de l'université Paris-Panthéon-Assas ;
   <a href="credits.html">voir les crédits et les licences</a>.
 </footer>
+</div>
 </main>
 <script>
 const FIGURES = {
@@ -362,6 +371,9 @@ choisirQuatre((()=>{try{return localStorage.getItem("quatre2048droit")}catch(_){
 function pli(on,sauve){document.documentElement.classList.toggle("pli",on);$("#pli").setAttribute("aria-pressed",on);if(sauve)try{localStorage.setItem("pli2048droit",on?"1":"0")}catch(_){}}
 $("#pli").onclick=()=>pli(!document.documentElement.classList.contains("pli"),true);
 pli((()=>{try{return localStorage.getItem("pli2048droit")==="1"}catch(_){return false}})(),false);
+function inverser(on,sauve){document.documentElement.classList.toggle("inverse",on);if(sauve)try{localStorage.setItem("inverse2048droit",on?"1":"0")}catch(_){}}
+$("#inv").onclick=()=>inverser(!document.documentElement.classList.contains("inverse"),true);
+inverser((()=>{try{return localStorage.getItem("inverse2048droit")==="1"}catch(_){return false}})(),false);
 $("#nouveau").onclick=nouvelle;
 $("#annuler").onclick=annuler;
 $("#abandon").onclick=abandonner;
