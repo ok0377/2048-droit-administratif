@@ -61,10 +61,10 @@
         if (mm("(horizontal-viewport-segments: 1)").matches) return false;
         return null;
       };
-      var auto = lire() !== null, manuel = false;
+      var manuel = false;
       try { manuel = ls && ls.getItem("pli2048droit") === "1"; } catch (e) {}
       var maj = function () {
-        var plie = auto ? !!lire() : manuel;
+        var s = lire(), auto = s !== null, plie = auto ? s : manuel;
         R.classList.toggle("plie", plie);
         R.classList.toggle("duo-manuel", !auto);
         bm.setAttribute("aria-pressed", String(manuel));
@@ -74,27 +74,38 @@
       try { inv = ls && ls.getItem("inverse2048droit") === "1"; } catch (e) {}
       R.classList.toggle("inverse", inv);
       bi.onclick = function () { inv = !inv; R.classList.toggle("inverse", inv); try { ls.setItem("inverse2048droit", inv ? "1" : "0"); } catch (e) {} };
-      if (auto) { // réagit aux changements de posture, sans interrogation périodique (économie d'énergie)
-        ["(device-posture: folded)", "(device-posture: continuous)", "(device-posture: folded-over)", "(horizontal-viewport-segments: 2)", "(vertical-viewport-segments: 2)"].forEach(function (q) {
-          var m = mm(q); if (m.addEventListener) m.addEventListener("change", maj);
-        });
-        if (window.navigator.devicePosture && window.navigator.devicePosture.addEventListener) window.navigator.devicePosture.addEventListener("change", maj);
-      }
+      // se réadapte dès que l'appareil change de posture, de taille ou d'orientation (événements uniquement : aucune interrogation périodique)
+      ["(device-posture: folded)", "(device-posture: continuous)", "(device-posture: folded-over)", "(horizontal-viewport-segments: 2)", "(vertical-viewport-segments: 2)", "(horizontal-viewport-segments: 1)"].forEach(function (q) {
+        var m = mm(q); if (m.addEventListener) m.addEventListener("change", maj);
+      });
+      var dp = window.navigator.devicePosture; if (dp && dp.addEventListener) dp.addEventListener("change", maj);
+      window.addEventListener("resize", maj); window.addEventListener("orientationchange", maj); window.addEventListener("pageshow", maj);
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", maj);
+      if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", maj);
       maj();
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   }
 
-  if (diag) { // ?diag=1 : affiche ce que l'appareil indique (pour vérifier la détection de l'iPhone Duo et de la posture)
+  if (diag) { // ?diag=1 : affiche ce que l'appareil indique, et journalise ce qui change quand on plie / déplie
+    var journal = [], Q = ["(device-posture: continuous)", "(device-posture: folded)", "(device-posture: folded-over)", "(horizontal-viewport-segments: 2)", "(vertical-viewport-segments: 2)", "(orientation: landscape)"];
+    var o = null, hms = function () { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2); };
     var show = function () {
-      var p = window.navigator.devicePosture, Q = ["(device-posture: continuous)", "(device-posture: folded)", "(device-posture: folded-over)", "(horizontal-viewport-segments: 2)", "(vertical-viewport-segments: 2)", "(orientation: landscape)"];
-      var t = "iPhone Duo détecté : " + (duo ? "OUI" : "non") + "\nécran (screen) : " + screen.width + "×" + screen.height + "\nfenêtre : " + innerWidth + "×" + innerHeight + "  (dpr " + devicePixelRatio + ")\nnavigator.devicePosture : " + (p ? p.type : "absent") + "\n" +
-        Q.map(function (q) { return (mm(q).matches ? "OUI " : "non ") + q; }).join("\n") + "\nplié : " + R.classList.contains("plie");
-      var o = document.getElementById("duo-diag");
-      if (!o) { o = document.createElement("pre"); o.id = "duo-diag"; o.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;margin:0;padding:8px;background:#fff;color:#000;font:12px/1.35 monospace;white-space:pre-wrap;border-top:2px solid #c00"; (document.body || R).appendChild(o); }
+      var p = window.navigator.devicePosture;
+      var t = "iPhone Duo détecté : " + (duo ? "OUI" : "non") + "\nécran (screen) : " + screen.width + "×" + screen.height + "  fenêtre : " + innerWidth + "×" + innerHeight + "  (dpr " + devicePixelRatio + ")\nnavigator.devicePosture : " + (p ? p.type : "absent") + "\n" +
+        Q.map(function (q) { return (mm(q).matches ? "OUI " : "non ") + q; }).join("\n") + "\nmise en page pliée : " + R.classList.contains("plie") + "\n— événements reçus (le plus récent en bas) —\n" + (journal.join("\n") || "(aucun pour l'instant : pliez ou dépliez l'appareil)");
+      if (!o) { o = document.createElement("pre"); o.id = "duo-diag"; o.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;margin:0;padding:8px;background:#fff;color:#000;font:11px/1.3 monospace;white-space:pre-wrap;border-top:2px solid #c00;max-height:55vh;overflow:auto"; (document.body || R).appendChild(o); }
       o.textContent = t;
     };
-    var go = function () { show(); addEventListener("resize", show); addEventListener("orientationchange", show); setTimeout(show, 600); };
+    var note = function (nom) { return function () { var p = window.navigator.devicePosture; journal.push(hms() + " " + nom + " → fenêtre " + innerWidth + "×" + innerHeight + (p ? ", posture " + p.type : "")); if (journal.length > 12) journal.shift(); show(); }; };
+    var go = function () {
+      show();
+      ["resize", "orientationchange", "pageshow", "visibilitychange"].forEach(function (n) { addEventListener(n, note(n)); });
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", note("visualViewport.resize"));
+      if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", note("screen.orientation"));
+      var dp = window.navigator.devicePosture; if (dp && dp.addEventListener) dp.addEventListener("change", note("devicePosture"));
+      Q.forEach(function (q) { var m = mm(q); if (m.addEventListener) m.addEventListener("change", note("media " + q)); });
+    };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
   }
 })();
