@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b2a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>2048 — Les grands noms du droit public</title>
 <style>
@@ -13,7 +15,9 @@
 --voile:hsl(var(--h) calc(79% * var(--sat)) 20% / .84);--nom:hsl(var(--h) calc(82% * var(--sat)) 11% / .92);
 --vide:hsl(var(--h) calc(45% * var(--sat)) 83%);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:linear-gradient(160deg,var(--fond1),var(--fond2));font-family:Georgia,"Times New Roman",serif;color:var(--bleu);min-height:100%}
+html{background:var(--fond2);min-height:100%}
+body{margin:0;min-height:100dvh;font-family:Georgia,"Times New Roman",serif;color:var(--bleu)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,var(--fond1),var(--fond2))}
 main{max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 h1{font-size:34px;margin:0;line-height:1}
@@ -35,7 +39,7 @@ button{white-space:nowrap;font-family:inherit;background:var(--bleu2);color:#fff
 @media(hover:hover){button:hover{background:var(--bleu)}}
 button:disabled{opacity:.4;cursor:default;background:var(--bleu2)}
 .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#plateau{contain:layout paint;position:relative;background:var(--plateau);border-radius:10px;padding:8px;touch-action:none;aspect-ratio:1/1;user-select:none}
+#plateau{container-type:size;position:relative;background:var(--plateau);border-radius:10px;padding:8px;touch-action:none;aspect-ratio:1/1;user-select:none}
 .grille{position:absolute;inset:8px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px}
 .grille div{background:var(--case);border-radius:6px;opacity:.55}
 #tuiles{position:absolute;inset:8px}
@@ -52,11 +56,11 @@ button:disabled{opacity:.4;cursor:default;background:var(--bleu2)}
 .tuile.max{box-shadow:0 0 0 3px #f2c200}
 @keyframes apparait{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
 @keyframes pop{0%{scale:1}50%{scale:1.18}100%{scale:1}}
-#voile{position:absolute;inset:0;border-radius:10px;background:var(--voile);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px;z-index:5}
+#voile{position:absolute;inset:0;border-radius:10px;background:var(--voile);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;gap:10px;z-index:5}
 #voile.on{display:flex}
-#voile h2{margin:0;font-size:28px}
+#voile h2{margin:0;font-size:clamp(22px,7cqw,28px)}
 #voile p{margin:0;font-size:15px;line-height:1.4;max-width:100%}
-#voile .photo{width:120px;height:120px;border-radius:50%;border:4px solid #f2c200}
+#voile .photo{width:min(190px,36cqh);aspect-ratio:1/1;border-radius:14px;border:4px solid #f2c200;background-size:cover;background-position:50% 50%}
 .legende{margin-top:22px}
 .legende h3{font-size:16px;margin:0 0 8px}
 .liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -70,7 +74,7 @@ footer a{color:var(--bleu2)}
 @media(pointer:coarse),(max-width:520px){.tuile .val{opacity:.5}}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile.nouvelle,.tuile.fusion{animation:none}}
 @media (min-width:700px) and (min-aspect-ratio:1/1) and (pointer:coarse){
- main{max-width:1100px;display:grid;grid-template-columns:minmax(0,min(calc(100dvh - 40px),60vw,700px)) minmax(240px,320px);justify-content:center;column-gap:22px;align-content:start;
+ main{max-width:1280px;display:grid;grid-template-columns:minmax(0,min(calc(100dvh - 40px),64vw,900px)) minmax(230px,290px);justify-content:center;column-gap:22px;align-content:start;
   grid-template-areas:"p h" "p b" "p l" "p f";grid-template-rows:auto auto auto 1fr}
  header{grid-area:h}.bar{grid-area:b;margin-top:0}#plateau{grid-area:p}.legende{grid-area:l}footer{grid-area:f}
  .liste{grid-template-columns:1fr 1fr}
