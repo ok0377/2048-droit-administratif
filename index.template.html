@@ -39,7 +39,7 @@ button{white-space:nowrap;font-family:inherit;background:var(--bleu2);color:#fff
 @media(hover:hover){button:hover{background:var(--bleu)}}
 button:disabled{opacity:.4;cursor:default;background:var(--bleu2)}
 .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#plateau{container-type:size;position:relative;background:var(--plateau);border-radius:10px;padding:8px;touch-action:none;aspect-ratio:1/1;user-select:none}
+#plateau{width:min(100%,calc(100dvh - 24px));margin-inline:auto;container-type:size;position:relative;background:var(--plateau);border-radius:10px;padding:8px;touch-action:none;aspect-ratio:1/1;user-select:none}
 .grille{position:absolute;inset:8px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px}
 .grille div{background:var(--case);border-radius:6px;opacity:.55}
 #tuiles{position:absolute;inset:8px}
@@ -82,11 +82,25 @@ footer a{color:var(--bleu2)}
  .tuile[data-c="4"] .val,.tuile[data-c="5"] .val{font-size:8.5px;padding:2px 3px;top:2px;left:2px}
  .tuile .p-plessix{background-image:var(--i),var(--i);background-size:150% auto,170% auto;background-position:56% calc((100cqw - 24px) * .01),50% 0}}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile.nouvelle,.tuile.fusion{animation:none}}
-@media (min-width:700px) and (min-aspect-ratio:1/1) and (pointer:coarse){
- main{max-width:1280px;display:grid;grid-template-columns:minmax(0,min(calc(100dvh - 40px),64vw,900px)) minmax(230px,290px);justify-content:center;column-gap:22px;align-content:start;
+/* Écran déplié : une seule colonne (titre, barre d'outils, plateau, panthéon). Le bouton « Semi-ouvert » (écran assez large seulement)
+   répartit le contenu de part et d'autre de la pliure : Safari ne signale pas la posture de l'appareil, d'où ce réglage manuel. */
+.pli{display:none;font-size:12px;padding:4px 9px;background:transparent;color:var(--bleu);border:1px solid var(--bleu2)}
+.pli[aria-pressed=true]{background:var(--bleu2);color:#fff}
+@media(min-width:640px){.pli{display:block}}
+/* pliure verticale (appareil en paysage) : plateau dans la moitié gauche, le reste dans la moitié droite ; 36 px de part et d'autre de la ligne de pliure restent vides */
+@media(min-width:640px) and (orientation:landscape){
+ html.pli main{max-width:none;margin:0;display:grid;grid-template-columns:1fr 1fr;align-content:start;
   grid-template-areas:"p h" "p b" "p l" "p f";grid-template-rows:auto auto auto 1fr}
- header{grid-area:h}.bar{grid-area:b;margin-top:0}#plateau{grid-area:p}.legende{grid-area:l}footer{grid-area:f}
- .liste{grid-template-columns:1fr 1fr}
+ html.pli header{grid-area:h;margin-left:18px}html.pli .bar{grid-area:b;margin:14px 0 12px 18px}
+ html.pli #plateau{grid-area:p;width:min(calc(100% - 18px),calc(100dvh - 24px));margin:0 18px 0 0;justify-self:center}
+ html.pli .legende{grid-area:l;margin-left:18px}html.pli footer{grid-area:f;margin-left:18px}
+}
+/* pliure horizontale (appareil en portrait) : plateau au-dessus de la pliure, le reste en dessous ; position estimée (la barre de Safari décale la pliure) */
+@media(min-width:640px) and (orientation:portrait){
+ html.pli main{--haut:calc(41dvh - 16px);max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,520px);justify-content:center;align-content:start;
+  grid-template-areas:"p" "h" "b" "l" "f";grid-template-rows:var(--haut) auto auto auto auto}
+ html.pli #plateau{grid-area:p;width:min(100%,calc(var(--haut) - 8px));align-self:start}
+ html.pli header{grid-area:h;margin-top:36px}html.pli .bar{grid-area:b}html.pli .legende{grid-area:l}html.pli footer{grid-area:f}
 }
 @media(max-width:360px){button{padding:7px 8px;font-size:12.5px}.btns{gap:5px}}
 @media(max-width:380px){h1{font-size:27px}.tuile .nom{font-size:9px}.tuile .val{font-size:10.5px;padding:2px 4px}}
@@ -99,7 +113,8 @@ footer a{color:var(--bleu2)}
 <header>
   <h1>2048<small>Les grands noms du droit public</small></h1>
   <div class="droite"><div class="scores"><div class="box"><span>Score</span><b id="score">0</b></div><div class="box"><span>Record</span><b id="record">0</b></div></div>
-  <div class="palette" id="palette" role="group" aria-label="Couleur du jeu"></div></div>
+  <div class="palette" id="palette" role="group" aria-label="Couleur du jeu"></div>
+  <button id="pli" class="pli" aria-pressed="false" title="Écran plié : place le plateau d'un côté de la pliure et le reste de l'autre">Semi-ouvert</button></div>
 </header>
 <div class="bar">
   <span>Fusionnez les portraits pour découvrir <b>toutes les figures</b>.</span>
@@ -331,6 +346,9 @@ function choisirQuatre(k,sauve){
 }
 $("#quatre").onchange=e=>choisirQuatre(e.target.value,true);
 choisirQuatre((()=>{try{return localStorage.getItem("quatre2048droit")}catch(_){return null}})()||"tawil",false);
+function pli(on,sauve){document.documentElement.classList.toggle("pli",on);$("#pli").setAttribute("aria-pressed",on);if(sauve)try{localStorage.setItem("pli2048droit",on?"1":"0")}catch(_){}}
+$("#pli").onclick=()=>pli(!document.documentElement.classList.contains("pli"),true);
+pli((()=>{try{return localStorage.getItem("pli2048droit")==="1"}catch(_){return false}})(),false);
 $("#nouveau").onclick=nouvelle;
 $("#annuler").onclick=annuler;
 $("#abandon").onclick=abandonner;
