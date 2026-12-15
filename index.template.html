@@ -72,8 +72,8 @@ button:disabled{opacity:.4;cursor:default;background:var(--bleu2)}
 footer{margin-top:22px;font-size:12px;opacity:.85;line-height:1.5}
 footer a{color:var(--bleu2)}
 @media(pointer:coarse),(max-width:520px){.tuile .val{opacity:.5}
- /* mobile : visage de Plessix abaissé (~15 % de la tuile) ; le haut comble avec la même photo agrandie */
- .tuile .p-plessix{background-image:var(--i),var(--i);background-size:100% auto,135% auto;background-position:50% calc((100cqw - 24px) * .0375),50% 0}}
+ /* mobile : visage de Plessix zoomé (125 %) et abaissé sous le badge (~14 % de la tuile) ; le haut comble avec la même photo agrandie */
+ .tuile .p-plessix{background-image:var(--i),var(--i);background-size:125% auto,150% auto;background-position:60% calc((100cqw - 24px) * .0356),50% 0}}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile.nouvelle,.tuile.fusion{animation:none}}
 @media (min-width:700px) and (min-aspect-ratio:1/1) and (pointer:coarse){
  main{max-width:1280px;display:grid;grid-template-columns:minmax(0,min(calc(100dvh - 40px),64vw,900px)) minmax(230px,290px);justify-content:center;column-gap:22px;align-content:start;
