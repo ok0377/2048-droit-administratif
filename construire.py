@@ -12,7 +12,7 @@ css = []
 for nom in sorted(os.listdir(dossier)):
     if nom.endswith(".jpg"):
         b64 = base64.b64encode(open(os.path.join(dossier, nom), "rb").read()).decode()
-        css.append(".p-%s{background-image:url(data:image/jpeg;base64,%s)}" % (nom[:-4], b64))
+        css.append(".p-%s{--i:url(data:image/jpeg;base64,%s);background-image:var(--i)}" % (nom[:-4], b64))
 
 assert modele.count("/*IMAGES*/") == 1
 sortie = modele.replace("/*IMAGES*/", "\n".join(css))
