@@ -73,6 +73,7 @@ footer{margin-top:22px;font-size:12px;opacity:.85;line-height:1.5}
 footer a{color:var(--bleu2)}
 @media(pointer:coarse),(max-width:520px){.tuile .val{opacity:.5}
  /* mobile : visage de Plessix zoomé (150 %) et centré sous le badge ; nombres à 4 chiffres plus petits ; le haut comble avec la même photo agrandie */
+ .tuile[data-f="seiller"] .nom{white-space:nowrap;padding-left:1px;padding-right:1px;font-size:max(6.5px,calc((100cqw - 24px) * .027))}
  .tuile[data-c="4"] .val{font-size:8.5px;padding:2px 3px;top:2px;left:2px}
  .tuile .p-plessix{background-image:var(--i),var(--i);background-size:150% auto,170% auto;background-position:56% calc((100cqw - 24px) * .01),50% 0}}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile.nouvelle,.tuile.fusion{animation:none}}
@@ -196,7 +197,7 @@ function creer(r,c,val,cls){
   const t={id:++id,val,r,c,el}; habiller(t); placer(t); zoneTuiles.appendChild(el); grille[r][c]=t; return t;
 }
 function habiller(t){
-  const f=FIGURES[t.val]; t.el.dataset.c=String(t.val).length; t.el.innerHTML=`<div class="photo p-${f.img}" role="img" aria-label="${f.nom}"></div><span class="val">${t.val}</span><span class="nom">${f.nom}</span>`;
+  const f=FIGURES[t.val]; t.el.dataset.c=String(t.val).length; t.el.dataset.f=f.img; t.el.innerHTML=`<div class="photo p-${f.img}" role="img" aria-label="${f.nom}"></div><span class="val">${t.val}</span><span class="nom">${f.nom}</span>`;
   t.el.classList.toggle("max",t.val>=2048);
 }
 function placer(t){
