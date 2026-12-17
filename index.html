@@ -103,7 +103,7 @@ html:not(.verrou) .legende,html:not(.verrou) footer{background:rgba(255,255,255,
 /* encadré translucide derrière le titre, le score et la barre d'outils */
 html:not(.verrou) header,html:not(.verrou) .bar{background:rgba(255,255,255,.66);border-radius:12px;padding:10px}
 html:not(.verrou) .bar{margin:8px 0 12px}
-html.int.plie:not(.verrou) h1,html.int.plie:not(.verrou) .droite{background:rgba(255,255,255,.66);border-radius:12px;padding:10px}
+@media(min-width:560px) and (min-height:480px){html.plie:not(.verrou) h1,html.plie:not(.verrou) .droite{background:rgba(255,255,255,.66);border-radius:12px;padding:10px}}
 #acces{display:none}
 html.verrou main{display:none}
 html.verrou #acces{display:flex;position:fixed;inset:0;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));text-align:center}
@@ -122,9 +122,9 @@ html.verrou #acces{display:flex;position:fixed;inset:0;overflow:auto;padding:max
 /* accès valable 24 h : on stocke « empreinte|heure de connexion » ; une heure future (horloge changée) est refusée */
 const verifier=()=>{let ok=false;try{const[h,n]=(localStorage.acces2048droit||"").split("|"),d=Date.now()-n;ok=h===ACCES&&d>=-6e4&&d<DUREE}catch(_){}document.documentElement.classList.toggle("verrou",!ok);return ok};verifier()</script>
 <script>try{const c=JSON.parse(localStorage.getItem("couleur2048droit"));if(c&&isFinite(c.h)&&isFinite(c.s)){const e=document.documentElement.style;e.setProperty("--h",c.h);e.setProperty("--sat",c.s)}}catch(_){}</script>
-<script>/* iPhone Duo (écran extérieur 466×678) : seul cet appareil charge duo.js. ?duo=1 force, ?duo=0 désactive. */
+<script>/* iPhone Duo (écran extérieur 466×678, intérieur 669×951) : seul cet appareil charge duo.js. ?duo=1 force, ?duo=0 désactive. */
 try{var m=/[?&]duo=([01])/.exec(location.search),s=localStorage,a=screen.width,b=screen.height;if(m)s.duo2048droit=m[1];if(a>b){a=b;b=screen.width}
-if(s.duo2048droit==="1"||s.duo2048droit!=="0"&&Math.abs(a-466)<3&&Math.abs(b-678)<3){document.documentElement.classList.add("duo");document.write('<script src="duo.js"><\/script>')}}catch(e){}</script>
+if(s.duo2048droit==="1"||s.duo2048droit!=="0"&&(Math.abs(a-466)<3&&Math.abs(b-678)<3||Math.abs(a-669)<4&&Math.abs(b-951)<4)){document.documentElement.classList.add("duo");document.write('<script src="duo.js?v=6"><\/script>')}}catch(e){}</script>
 </head>
 <body>
 <form id="acces">

@@ -13,33 +13,33 @@
   // svh (et non dvh) : la hauteur ne bouge pas quand les barres de Safari apparaissent ou se replient
   var css =
     '#plateau{width:min(100%,calc(100svh - 24px));margin-inline:auto}' +
-    '.duo-btns{display:none;gap:6px;align-items:center}' +
+    '.duo-btns{gap:6px;align-items:center}' +
     '.duo-btns button{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 9px;background:transparent;color:var(--bleu);border:1px solid var(--bleu2)}' +
     '.duo-btns button[aria-pressed=true]{background:var(--bleu2);color:#fff}' +
     '.duo-btns .duo-inv{display:none}' +
-    // classe « int » (écran intérieur) posée plus bas : l'écran extérieur (fermé) reste en une colonne
-    '.int .duo-btns{display:flex}' +
-    '.int.plie header{display:contents}' +
-    '.int.plie h1{grid-area:t}.int.plie .droite{grid-area:d}.int.plie .bar{grid-area:b}.int.plie #plateau{grid-area:p}.int.plie .legende{grid-area:l}.int.plie footer{grid-area:f}' +
+    '.duo-btns{display:flex}' +
+    '@media(max-width:559px),(max-height:479px){.duo-btns{display:none}}' +  // écran extérieur (fermé) : pas de bouton
+    '@media(min-width:560px) and (min-height:480px){.plie header{display:contents}' +
+    '.plie h1{grid-area:t}.plie .droite{grid-area:d}.plie .bar{grid-area:b}.plie #plateau{grid-area:p}.plie .legende{grid-area:l}.plie footer{grid-area:f}}' +
     // pliure verticale : 36 px vides de part et d'autre du milieu de l'écran
-    '@media(orientation:landscape){' +
+    '@media(min-width:560px) and (min-height:480px) and (orientation:landscape){' +
     // colonne de droite = moitié de l'écran (--m, voir plus bas) : la barre latérale d'iOS 27.3 est à gauche et décale la page, pas la pliure
-    '.int.plie main{max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--m,1fr));grid-template-rows:auto auto auto 1fr;grid-template-areas:"t d" "p b" "p l" "p f";column-gap:36px;align-items:start}' +
-    '.int.plie.inverse main{grid-template-areas:"d t" "b p" "l p" "f p"}' +
-    '.int.plie h1{margin-bottom:12px}' +
-    '.int.plie #plateau{width:min(100%,calc(100svh - 118px));justify-self:center}' +
-    '.int.plie .droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 14px}' +
-    '.int.plie .duo-btns .duo-inv{display:flex}' +
+    '.plie main{max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--m,1fr));grid-template-rows:auto auto auto 1fr;grid-template-areas:"t d" "p b" "p l" "p f";column-gap:36px;align-items:start}' +
+    '.plie.inverse main{grid-template-areas:"d t" "b p" "l p" "f p"}' +
+    '.plie h1{margin-bottom:12px}' +
+    '.plie #plateau{width:min(100%,calc(100svh - 118px));justify-self:center}' +
+    '.plie .droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 14px}' +
+    '.plie .duo-btns .duo-inv{display:flex}' +
     // barre de droite (moitié droite de l'écran) aux couleurs de la photo de fond : ciel sable, pierre, ombre
-    '.int.plie body::after{content:"";position:fixed;z-index:-1;top:0;bottom:0;right:0;width:475.5px;background:linear-gradient(#c8b79d,#a99b85 45%,#6e6a62 80%,#4a4a49);box-shadow:inset 1px 0 0 rgba(255,255,255,.55);pointer-events:none}' +
-    '.int.plie.inverse body::after{right:auto;left:0;width:calc(100vw - 475.5px);box-shadow:inset -1px 0 0 rgba(255,255,255,.55)}}' +
+    '.plie body::after{content:"";position:fixed;z-index:-1;top:0;bottom:0;right:0;width:475.5px;background:linear-gradient(#c8b79d,#a99b85 45%,#6e6a62 80%,#4a4a49);box-shadow:inset 1px 0 0 rgba(255,255,255,.55);pointer-events:none}' +
+    '.plie.inverse body::after{right:auto;left:0;width:calc(100vw - 475.5px);box-shadow:inset -1px 0 0 rgba(255,255,255,.55)}}' +
     // pliure horizontale : position estimée (la barre de Safari la décale)
-    '@media(orientation:portrait){' +
-    '.int.plie main{--haut:calc(100svh - 475.5px - 16px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p p" "t d" "b b" "l l" "f f";grid-template-rows:var(--haut) auto auto auto auto;column-gap:10px;align-content:start}' +
-    '.int.plie #plateau{width:min(100%,calc(var(--haut) - 8px));align-self:start}' +
-    '.int.plie h1,.int.plie .droite{margin-top:36px}' +
+    '@media(min-width:560px) and (min-height:480px) and (orientation:portrait){' +
+    '.plie main{--haut:calc(100svh - 475.5px - 16px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p p" "t d" "b b" "l l" "f f";grid-template-rows:var(--haut) auto auto auto auto;column-gap:10px;align-content:start}' +
+    '.plie #plateau{width:min(100%,calc(var(--haut) - 8px));align-self:start}' +
+    '.plie h1,.plie .droite{margin-top:36px}' +
     // moitié basse (sous la pliure, au milieu de l'écran) aux couleurs de la photo de fond
-    '.int.plie body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;top:calc(100svh - 475.5px);background:linear-gradient(#c8b79d,#a99b85 40%,#6e6a62 75%,#4a4a49);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);pointer-events:none}}';
+    '.plie body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;top:calc(100svh - 475.5px);background:linear-gradient(#c8b79d,#a99b85 40%,#6e6a62 75%,#4a4a49);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);pointer-events:none}}';
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
@@ -51,7 +51,6 @@
   // En paysage, la colonne de droite prend donc exactement la moitié de l'écran (moins marge 14 px et demi-espace 18 px).
   var calage = function () {
     var w = innerWidth, h = innerHeight, d = L - w; // innerWidth : valable dès l'en-tête (clientWidth peut y valoir 0)
-    R.classList.toggle("int", w >= 560 && h >= 480); // écran intérieur (même avec la barre d'onglets verticale) ; fermé : une colonne
     if (w > h && d > 24 && d < L * 0.6) R.style.setProperty("--m", (L / 2 - 32) + "px");
     else R.style.removeProperty("--m");
   };
