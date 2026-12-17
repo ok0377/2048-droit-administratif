@@ -97,7 +97,9 @@ footer a{color:var(--bleu2)}
 .p-tawil{background-image:url(img/tawil.jpg)}
 .p-tocqueville{background-image:url(img/tocqueville.jpg)}
 /* Palais-Royal en fond du jeu, estompé pour la lisibilité */
-html:not(.verrou) body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(img/palais.jpg) 50% 80%/cover;opacity:.32;pointer-events:none}
+html:not(.verrou) body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(img/palais.jpg) 50% 72%/cover;pointer-events:none}
+/* photo en couleurs d'origine : fonds clairs derrière les textes du bas */
+html:not(.verrou) .legende,html:not(.verrou) footer{background:rgba(255,255,255,.86);border-radius:10px;padding:10px}
 #acces{display:none}
 html.verrou main{display:none}
 html.verrou #acces{display:flex;position:fixed;inset:0;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));text-align:center}
