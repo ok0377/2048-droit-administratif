@@ -103,7 +103,7 @@ html:not(.verrou) .legende,html:not(.verrou) footer{background:rgba(255,255,255,
 /* encadré translucide derrière le titre, le score et la barre d'outils */
 html:not(.verrou) header,html:not(.verrou) .bar{background:rgba(255,255,255,.66);border-radius:12px;padding:10px}
 html:not(.verrou) .bar{margin:8px 0 12px}
-@media(min-width:640px){html.plie:not(.verrou) h1,html.plie:not(.verrou) .droite{background:rgba(255,255,255,.66);border-radius:12px;padding:10px}}
+html.int.plie:not(.verrou) h1,html.int.plie:not(.verrou) .droite{background:rgba(255,255,255,.66);border-radius:12px;padding:10px}
 #acces{display:none}
 html.verrou main{display:none}
 html.verrou #acces{display:flex;position:fixed;inset:0;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));text-align:center}
@@ -118,7 +118,9 @@ html.verrou #acces{display:flex;position:fixed;inset:0;overflow:auto;padding:max
 #acces input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--bleu2);border-radius:6px;color:var(--bleu);background:#fff}
 #acces p{margin:0;min-height:1.2em;font-size:14px}
 </style>
-<script>const ACCES="03f676b8197ed08d94b77afc00e6f3bfc5e3ae680a5797b911dba6c5d54f6db6";try{if(localStorage.acces2048droit!==ACCES)document.documentElement.classList.add("verrou")}catch(_){document.documentElement.classList.add("verrou")}</script>
+<script>const ACCES="03f676b8197ed08d94b77afc00e6f3bfc5e3ae680a5797b911dba6c5d54f6db6",DUREE=864e5;
+/* accès valable 24 h : on stocke « empreinte|heure de connexion » ; une heure future (horloge changée) est refusée */
+const verifier=()=>{let ok=false;try{const[h,n]=(localStorage.acces2048droit||"").split("|"),d=Date.now()-n;ok=h===ACCES&&d>=-6e4&&d<DUREE}catch(_){}document.documentElement.classList.toggle("verrou",!ok);return ok};verifier()</script>
 <script>try{const c=JSON.parse(localStorage.getItem("couleur2048droit"));if(c&&isFinite(c.h)&&isFinite(c.s)){const e=document.documentElement.style;e.setProperty("--h",c.h);e.setProperty("--sat",c.s)}}catch(_){}</script>
 <script>/* iPhone Duo (écran extérieur 466×678) : seul cet appareil charge duo.js. ?duo=1 force, ?duo=0 désactive. */
 try{var m=/[?&]duo=([01])/.exec(location.search),s=localStorage,a=screen.width,b=screen.height;if(m)s.duo2048droit=m[1];if(a>b){a=b;b=screen.width}
@@ -384,8 +386,9 @@ $("#acces").onsubmit=async e=>{
   const cle=await crypto.subtle.importKey("raw",enc(f.ident.value.trim().toLowerCase()+"\n"+f.mdp.value),"PBKDF2",false,["deriveBits"]);
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc("2048-droit"),iterations:200000},cle,256);
   if(Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("")!==ACCES){msg.textContent="Identifiant ou mot de passe incorrect.";return}
-  ecrire("acces2048droit",ACCES); document.documentElement.classList.remove("verrou"); f.reset();
+  ecrire("acces2048droit",ACCES+"|"+Date.now()); verifier(); f.reset();
 };
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)verifier()}); // page restée ouverte plus de 24 h : verrouillage au retour
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
