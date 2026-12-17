@@ -31,7 +31,7 @@
     '.plie .droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 14px}' +
     '.plie .duo-btns .duo-inv{display:flex}' +
     // barre de droite (moitié droite de l'écran) aux couleurs de la photo de fond : ciel sable, pierre, ombre
-    '.plie body::after{content:"";position:fixed;z-index:-1;top:0;bottom:0;right:0;width:475.5px;background:linear-gradient(#c8b79d,#a99b85 45%,#6e6a62 80%,#4a4a49);box-shadow:inset 1px 0 0 rgba(255,255,255,.55);pointer-events:none}' +
+    '.plie body::after{content:"";position:fixed;z-index:-1;top:0;bottom:0;right:0;width:475.5px;background:linear-gradient(rgba(200,183,157,.32),rgba(169,155,133,.28) 45%,rgba(110,106,98,.22) 80%,rgba(74,74,73,.15));box-shadow:inset 1px 0 0 rgba(255,255,255,.55);pointer-events:none}' +
     '.plie.inverse body::after{right:auto;left:0;width:calc(100vw - 475.5px);box-shadow:inset -1px 0 0 rgba(255,255,255,.55)}}' +
     // pliure horizontale : position estimée (la barre de Safari la décale)
     '@media(min-width:560px) and (min-height:480px) and (orientation:portrait){' +
@@ -39,7 +39,7 @@
     '.plie #plateau{width:min(100%,calc(var(--haut) - 8px));align-self:start}' +
     '.plie h1,.plie .droite{margin-top:36px}' +
     // moitié basse (sous la pliure, au milieu de l'écran) aux couleurs de la photo de fond
-    '.plie body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;top:calc(100svh - 475.5px);background:linear-gradient(#c8b79d,#a99b85 40%,#6e6a62 75%,#4a4a49);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);pointer-events:none}}';
+    '.plie body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;top:calc(100svh - 475.5px);background:linear-gradient(rgba(200,183,157,.32),rgba(169,155,133,.28) 40%,rgba(110,106,98,.22) 75%,rgba(74,74,73,.15));box-shadow:inset 0 1px 0 rgba(255,255,255,.55);pointer-events:none}}';
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0b2a5b">
+<meta name="theme-color" content="#b9ab94">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
@@ -125,7 +125,7 @@ const verifier=()=>{let ok=false;try{const[h,n]=(localStorage.acces2048droit||""
 <script>/* iPhone Duo : écran extérieur 466×678 ; écran intérieur = fenêtre d'au moins 560×480 sur un écran dont le grand côté ne dépasse pas 1000 px (ni téléphone, ni tablette, ni ordinateur). ?duo=1 force, ?duo=0 désactive, ?diag=1 affiche un état. */
 try{var m=/[?&]duo=([01])/.exec(location.search),s=localStorage,a=screen.width,b=screen.height;if(m)s.duo2048droit=m[1];if(a>b){a=b;b=screen.width}
 var ext=Math.abs(a-466)<3&&Math.abs(b-678)<3,int=innerWidth>=560&&innerHeight>=480&&b<=1000&&a>=440;
-if(s.duo2048droit==="1"||s.duo2048droit!=="0"&&(ext||int)){document.documentElement.classList.add("duo");document.write('<script src="duo.js?v=7"><\/script>')}
+if(s.duo2048droit==="1"||s.duo2048droit!=="0"&&(ext||int)){document.documentElement.classList.add("duo");document.write('<script src="duo.js?v=8"><\/script>')}
 if(/[?&]diag=1/.test(location.search))addEventListener("load",function(){var d=document.createElement("pre");d.style.cssText="position:fixed;z-index:99;left:8px;bottom:8px;margin:0;padding:8px;background:#fff;color:#000;font:12px monospace;border:2px solid red;white-space:pre-wrap";d.textContent="screen "+screen.width+"x"+screen.height+"\ninner "+innerWidth+"x"+innerHeight+"\next "+ext+" int "+int+"\nduo "+document.documentElement.classList.contains("duo")+" btn "+document.querySelectorAll(".duo-btns").length+"\nstock "+s.duo2048droit;document.body.appendChild(d)})}catch(e){}</script>
 </head>
 <body>
@@ -357,7 +357,7 @@ pl.addEventListener("touchend",e=>{
 const COULEURS=[["Bleu",218,1],["Émeraude",155,1],["Bordeaux",350,1],["Violet",270,1],["Ocre",35,1],["Graphite",218,.12]];
 function couleur(h,s,sauve){
   const st=document.documentElement.style; st.setProperty("--h",h); st.setProperty("--sat",s);
-  document.querySelector("meta[name=theme-color]").content=`hsl(${h} ${79*s}% 20%)`;
+  
   if(sauve) ecrire("couleur2048droit",JSON.stringify({h,s}));
   document.querySelectorAll(".pastille[data-h]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.h===h&&+b.dataset.s===s)));
 }
