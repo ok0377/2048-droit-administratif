@@ -98,8 +98,13 @@ footer a{color:var(--bleu2)}
 .p-tocqueville{background-image:url(img/tocqueville.jpg)}
 #acces{display:none}
 html.verrou main{display:none}
-html.verrou #acces{display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto;padding:18vh 16px 0;text-align:center}
-#acces h2{margin:0 0 6px}
+html.verrou #acces{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 32px;text-align:center}
+#acces h2{margin:8px 0 2px;font-size:26px}
+#acces h2 small{display:block;font-size:13px;font-weight:normal;font-style:italic;opacity:.75;margin-top:4px}
+.arches{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}
+.arches i{flex:1;aspect-ratio:3/4.3;border-radius:999px 999px 10px 10px;border:3px solid #fff;outline:1px solid var(--bleu2);box-shadow:0 8px 22px rgba(11,42,91,.3);background:linear-gradient(transparent 55%,var(--voile)),url(img/conseil.jpg) 50% 82%/auto,#ece0c9;background-size:100% 100%,150%}
+.arches i+i{margin-top:26px;background-image:linear-gradient(transparent 55%,var(--voile)),url(img/palais.jpg);background-position:0 0,40% 88%;background-size:100% 100%,145%}
+@media(max-height:560px){.arches{display:none}}
 #acces input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--bleu2);border-radius:6px;color:var(--bleu);background:#fff}
 #acces p{margin:0;min-height:1.2em;font-size:14px}
 </style>
@@ -111,7 +116,8 @@ if(s.duo2048droit==="1"||s.duo2048droit!=="0"&&Math.abs(a-466)<3&&Math.abs(b-678
 </head>
 <body>
 <form id="acces">
-  <h2>Accès réservé</h2>
+  <div class="arches" aria-hidden="true"><i></i><i></i></div>
+  <h2>Accès réservé<small>Les grands noms du droit administratif</small></h2>
   <input name="ident" placeholder="Identifiant" aria-label="Identifiant" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
   <input name="mdp" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password" required>
   <button>Entrer</button>
