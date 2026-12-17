@@ -96,13 +96,27 @@ footer a{color:var(--bleu2)}
 .p-seiller{background-image:url(img/seiller.jpg)}
 .p-tawil{background-image:url(img/tawil.jpg)}
 .p-tocqueville{background-image:url(img/tocqueville.jpg)}
+#acces{display:none}
+html.verrou main{display:none}
+html.verrou #acces{display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto;padding:18vh 16px 0;text-align:center}
+#acces h2{margin:0 0 6px}
+#acces input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--bleu2);border-radius:6px;color:var(--bleu);background:#fff}
+#acces p{margin:0;min-height:1.2em;font-size:14px}
 </style>
+<script>const ACCES="03f676b8197ed08d94b77afc00e6f3bfc5e3ae680a5797b911dba6c5d54f6db6";try{if(localStorage.acces2048droit!==ACCES)document.documentElement.classList.add("verrou")}catch(_){document.documentElement.classList.add("verrou")}</script>
 <script>try{const c=JSON.parse(localStorage.getItem("couleur2048droit"));if(c&&isFinite(c.h)&&isFinite(c.s)){const e=document.documentElement.style;e.setProperty("--h",c.h);e.setProperty("--sat",c.s)}}catch(_){}</script>
 <script>/* iPhone Duo (écran extérieur 466×678) : seul cet appareil charge duo.js. ?duo=1 force, ?duo=0 désactive. */
 try{var m=/[?&]duo=([01])/.exec(location.search),s=localStorage,a=screen.width,b=screen.height;if(m)s.duo2048droit=m[1];if(a>b){a=b;b=screen.width}
-if(s.duo2048droit==="1"||s.duo2048droit!=="0"&&Math.abs(a-466)<3&&Math.abs(b-678)<3){document.documentElement.className="duo";document.write('<script src="duo.js"><\/script>')}}catch(e){}</script>
+if(s.duo2048droit==="1"||s.duo2048droit!=="0"&&Math.abs(a-466)<3&&Math.abs(b-678)<3){document.documentElement.classList.add("duo");document.write('<script src="duo.js"><\/script>')}}catch(e){}</script>
 </head>
 <body>
+<form id="acces">
+  <h2>Accès réservé</h2>
+  <input name="ident" placeholder="Identifiant" aria-label="Identifiant" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  <input name="mdp" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password" required>
+  <button>Entrer</button>
+  <p role="alert"></p>
+</form>
 <main>
 <header>
   <h1>2048<small>Les grands noms du droit administratif</small></h1>
@@ -303,6 +317,7 @@ function defaite(abandon){
   sauver(); maj();
 }
 document.addEventListener("keydown",e=>{
+  if(document.documentElement.classList.contains("verrou")) return; // laisse saisir l'identifiant
   const m={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3,q:0,z:1};
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();annuler();return}
   if(e.ctrlKey||e.metaKey||e.altKey) return;
@@ -345,6 +360,14 @@ $("#nouveau").onclick=nouvelle;
 $("#annuler").onclick=annuler;
 $("#abandon").onclick=abandonner;
 if(!charger()) nouvelle();
+$("#acces").onsubmit=async e=>{
+  e.preventDefault(); const f=e.target, msg=f.querySelector("p"), enc=s=>new TextEncoder().encode(s);
+  msg.textContent="Vérification…";
+  const cle=await crypto.subtle.importKey("raw",enc(f.ident.value.trim().toLowerCase()+"\n"+f.mdp.value),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc("2048-droit"),iterations:200000},cle,256);
+  if(Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("")!==ACCES){msg.textContent="Identifiant ou mot de passe incorrect.";return}
+  ecrire("acces2048droit",ACCES); document.documentElement.classList.remove("verrou"); f.reset();
+};
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
