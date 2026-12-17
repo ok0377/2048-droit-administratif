@@ -35,9 +35,11 @@
     '.int.plie.inverse body::after{right:auto;left:0;width:calc(100vw - 475.5px);box-shadow:inset -1px 0 0 rgba(255,255,255,.55)}}' +
     // pliure horizontale : position estimée (la barre de Safari la décale)
     '@media(orientation:portrait){' +
-    '.int.plie main{--haut:calc(41svh - 16px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p p" "t d" "b b" "l l" "f f";grid-template-rows:var(--haut) auto auto auto auto;column-gap:10px;align-content:start}' +
+    '.int.plie main{--haut:calc(100svh - 475.5px - 16px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p p" "t d" "b b" "l l" "f f";grid-template-rows:var(--haut) auto auto auto auto;column-gap:10px;align-content:start}' +
     '.int.plie #plateau{width:min(100%,calc(var(--haut) - 8px));align-self:start}' +
-    '.int.plie h1,.int.plie .droite{margin-top:36px}}';
+    '.int.plie h1,.int.plie .droite{margin-top:36px}' +
+    // moitié basse (sous la pliure, au milieu de l'écran) aux couleurs de la photo de fond
+    '.int.plie body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;top:calc(100svh - 475.5px);background:linear-gradient(#c8b79d,#a99b85 40%,#6e6a62 75%,#4a4a49);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);pointer-events:none}}';
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
@@ -48,13 +50,13 @@
   // barre latérale des onglets (iOS 27.3, à gauche) : elle réduit la fenêtre sans bouger la pliure, qui reste au milieu de l'écran.
   // En paysage, la colonne de droite prend donc exactement la moitié de l'écran (moins marge 14 px et demi-espace 18 px).
   var calage = function () {
-    var w = R.clientWidth, h = R.clientHeight, d = L - w;
+    var w = innerWidth, h = innerHeight, d = L - w; // innerWidth : valable dès l'en-tête (clientWidth peut y valoir 0)
     R.classList.toggle("int", w >= 560 && h >= 480); // écran intérieur (même avec la barre d'onglets verticale) ; fermé : une colonne
     if (w > h && d > 24 && d < L * 0.6) R.style.setProperty("--m", (L / 2 - 32) + "px");
     else R.style.removeProperty("--m");
   };
   calage();
-  addEventListener("resize", calage); // ne se déclenche qu'à l'ouverture/fermeture de la barre ou à la rotation
+  addEventListener("resize", calage); addEventListener("pageshow", calage); document.addEventListener("DOMContentLoaded", calage); // ne se déclenche qu'à l'ouverture/fermeture de la barre ou à la rotation
 
   // état mémorisé appliqué tout de suite, avant le premier affichage
   R.classList.toggle("plie", lire("pli2048droit"));
