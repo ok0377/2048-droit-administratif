@@ -2,6 +2,7 @@
    Safari ne signale pas la pliure à la page : le passage en semi-ouvert se fait donc avec le bouton « Mode iPhone Duo ».
    Mode éteint : une colonne (titre, barre d'outils, plateau, panthéon).
    Mode allumé, paysage : titre + plateau d'un côté de la pliure, le reste de l'autre ; bouton « ⇄ Inverser ».
+   La pliure est toujours au milieu de l'écran (951 px de long) : avec la barre d'onglets verticale de Safari (84 px à gauche), la fenêtre est décalée et la pliure n'est plus à 50 % de la fenêtre.
    Mode allumé, portrait : plateau au-dessus de la pliure, le reste en dessous.
    Aucune écoute d'événement ni minuterie : seulement du CSS, et un clic sur le bouton. */
 (function () {
@@ -13,44 +14,31 @@
   // svh (et non dvh) : la hauteur ne bouge pas quand les barres de Safari apparaissent ou se replient
   var css =
     '#plateau{width:min(100%,calc(100svh - 24px));margin-inline:auto}' +
+    ':root{--pli:475.5px}' + // moitié du grand côté de l\'écran intérieur (951 px) : la pliure est au milieu de l\'écran, pas au milieu de la fenêtre
     '.duo-btns{display:none;gap:6px;align-items:center}' +
     '.duo-btns button{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 9px;background:transparent;color:var(--bleu);border:1px solid var(--bleu2)}' +
     '.duo-btns button[aria-pressed=true]{background:var(--bleu2);color:#fff}' +
     '.duo-btns .duo-inv{display:none}' +
-    // classe « int » (écran intérieur) posée plus bas : l'écran extérieur (fermé) reste en une colonne
-    '.int .duo-btns{display:flex}' +
-    '.int.plie header{display:contents}' +
-    '.int.plie h1{grid-area:t}.int.plie .droite{grid-area:d}.int.plie .bar{grid-area:b}.int.plie #plateau{grid-area:p}.int.plie .legende{grid-area:l}.int.plie footer{grid-area:f}' +
+    '@media(min-width:560px) and (min-height:480px){' + // écran intérieur seulement (portrait ou paysage, avec ou sans barre d\'onglets verticale) : l\'écran extérieur (fermé) reste en une colonne
+    '.duo-btns{display:flex}' +
+    '.plie header{display:contents}' +
+    '.plie h1{grid-area:t}.plie .droite{grid-area:d}.plie .bar{grid-area:b}.plie #plateau{grid-area:p}.plie .legende{grid-area:l}.plie footer{grid-area:f}}' +
     // pliure verticale : 36 px vides de part et d'autre du milieu de l'écran
-    '@media(orientation:landscape){' +
-    // colonne de droite = moitié de l'écran (--m, voir plus bas) : la barre latérale d'iOS 27.3 est à gauche et décale la page, pas la pliure
-    '.int.plie main{max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--m,1fr));grid-template-rows:auto auto auto 1fr;grid-template-areas:"t d" "p b" "p l" "p f";column-gap:36px;align-items:start}' +
-    '.int.plie.inverse main{grid-template-areas:"d t" "b p" "l p" "f p"}' +
-    '.int.plie h1{margin-bottom:12px}' +
-    '.int.plie #plateau{width:min(100%,calc(100svh - 118px));justify-self:center}' +
-    '.int.plie .droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 14px}' +
-    '.int.plie .duo-btns .duo-inv{display:flex}}' +
+    '@media(min-width:560px) and (min-height:480px) and (orientation:landscape){' +
+    '.plie main{max-width:none;margin:0;display:grid;grid-template-columns:calc(100vw - var(--pli) - 32px) 36px 1fr;grid-template-rows:auto auto auto 1fr;grid-template-areas:"t . d" "p . b" "p . l" "p . f";align-items:start}' +
+    '.plie.inverse main{grid-template-areas:"d . t" "b . p" "l . p" "f . p"}' +
+    '.plie h1{margin-bottom:12px}' +
+    '.plie #plateau{width:min(100%,calc(100svh - 118px));justify-self:center}' +
+    '.plie .droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 14px}' +
+    '.plie .duo-btns .duo-inv{display:flex}}' +
     // pliure horizontale : position estimée (la barre de Safari la décale)
-    '@media(orientation:portrait){' +
-    '.int.plie main{--haut:calc(41svh - 16px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p p" "t d" "b b" "l l" "f f";grid-template-rows:var(--haut) auto auto auto auto;column-gap:10px;align-content:start}' +
-    '.int.plie #plateau{width:min(100%,calc(var(--haut) - 8px));align-self:start}' +
-    '.int.plie h1,.int.plie .droite{margin-top:36px}}';
+    '@media(min-width:560px) and (min-height:480px) and (orientation:portrait){' +
+    '.plie main{--haut:calc(100svh - var(--pli) - 16px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p p" "t d" "b b" "l l" "f f";grid-template-rows:var(--haut) auto auto auto auto;column-gap:10px;align-content:start}' +
+    '.plie #plateau{width:min(100%,calc(var(--haut) - 8px));align-self:start}' +
+    '.plie h1,.plie .droite{margin-top:36px}}';
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
-
-  // écran intérieur : le petit côté de l'écran dépasse 500 px (l'écran extérieur fait 466 px)
-  var L = Math.max(screen.width, screen.height);
-  R.classList.toggle("int", Math.min(screen.width, screen.height) > 500);
-  // barre latérale des onglets (iOS 27.3, à gauche) : elle réduit la fenêtre sans bouger la pliure, qui reste au milieu de l'écran.
-  // En paysage, la colonne de droite prend donc exactement la moitié de l'écran (moins marge 14 px et demi-espace 18 px).
-  var calage = function () {
-    var w = R.clientWidth, d = L - w;
-    if (w > R.clientHeight && d > 24 && d < L * 0.6) R.style.setProperty("--m", (L / 2 - 32) + "px");
-    else R.style.removeProperty("--m");
-  };
-  calage();
-  addEventListener("resize", calage); // ne se déclenche qu'à l'ouverture/fermeture de la barre ou à la rotation
 
   // état mémorisé appliqué tout de suite, avant le premier affichage
   R.classList.toggle("plie", lire("pli2048droit"));
