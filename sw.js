@@ -2,8 +2,8 @@
 // Portraits : toujours lus dans le cache (ils ne changent pas ; si l'un change, augmenter V).
 // Reste (page, duo.js) : réseau d'abord pour recevoir les mises à jour, mais le cache prend le relais
 // si le réseau ne répond pas en 3 s ou est absent, donc jamais d'attente sur une mauvaise connexion.
-const V = "2048-droit-v2";
-const PORTRAITS = ["chapus", "debre", "duguit", "hauriou", "jeze", "laferriere", "long", "montesquieu", "plessix", "rivero", "romieu", "seiller", "tawil", "tocqueville"].map(n => "img/" + n + ".jpg");
+const V = "2048-droit-v3";
+const PORTRAITS = ["chapus", "debre", "duguit", "hauriou", "jeze", "laferriere", "long", "montesquieu", "plessix", "rivero", "romieu", "seiller", "tawil", "tocqueville", "palais", "conseil"].map(n => "img/" + n + ".jpg");
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(["./", "index.html", "credits.html", ...PORTRAITS])).then(() => self.skipWaiting()));

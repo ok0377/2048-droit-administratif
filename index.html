@@ -96,6 +96,8 @@ footer a{color:var(--bleu2)}
 .p-seiller{background-image:url(img/seiller.jpg)}
 .p-tawil{background-image:url(img/tawil.jpg)}
 .p-tocqueville{background-image:url(img/tocqueville.jpg)}
+/* Palais-Royal en fond du jeu, estompé pour la lisibilité */
+html:not(.verrou) body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(img/palais.jpg) 50% 80%/cover;opacity:.32;pointer-events:none}
 #acces{display:none}
 html.verrou main{display:none}
 html.verrou #acces{display:flex;position:fixed;inset:0;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));text-align:center}
