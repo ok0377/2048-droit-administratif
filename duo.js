@@ -29,7 +29,10 @@
     '.int.plie h1{margin-bottom:12px}' +
     '.int.plie #plateau{width:min(100%,calc(100svh - 118px));justify-self:center}' +
     '.int.plie .droite{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 14px}' +
-    '.int.plie .duo-btns .duo-inv{display:flex}}' +
+    '.int.plie .duo-btns .duo-inv{display:flex}' +
+    // barre de droite (moitié droite de l'écran) aux couleurs de la photo de fond : ciel sable, pierre, ombre
+    '.int.plie body::after{content:"";position:fixed;z-index:-1;top:0;bottom:0;right:0;width:475.5px;background:linear-gradient(#c8b79d,#a99b85 45%,#6e6a62 80%,#4a4a49);box-shadow:inset 1px 0 0 rgba(255,255,255,.55);pointer-events:none}' +
+    '.int.plie.inverse body::after{right:auto;left:0;width:calc(100vw - 475.5px);box-shadow:inset -1px 0 0 rgba(255,255,255,.55)}}' +
     // pliure horizontale : position estimée (la barre de Safari la décale)
     '@media(orientation:portrait){' +
     '.int.plie main{--haut:calc(41svh - 16px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p p" "t d" "b b" "l l" "f f";grid-template-rows:var(--haut) auto auto auto auto;column-gap:10px;align-content:start}' +
@@ -39,14 +42,15 @@
   st.textContent = css;
   document.head.appendChild(st);
 
-  // écran intérieur : le petit côté de l'écran dépasse 500 px (l'écran extérieur fait 466 px)
-  var L = Math.max(screen.width, screen.height);
-  R.classList.toggle("int", Math.min(screen.width, screen.height) > 500);
+  // `screen` reste à 466×678 quel que soit l'écran : on reconnaît l'écran intérieur à la taille de la fenêtre.
+  // L = grand côté de l'écran intérieur (951 px) ; la pliure est à L/2.
+  var L = 951;
   // barre latérale des onglets (iOS 27.3, à gauche) : elle réduit la fenêtre sans bouger la pliure, qui reste au milieu de l'écran.
   // En paysage, la colonne de droite prend donc exactement la moitié de l'écran (moins marge 14 px et demi-espace 18 px).
   var calage = function () {
-    var w = R.clientWidth, d = L - w;
-    if (w > R.clientHeight && d > 24 && d < L * 0.6) R.style.setProperty("--m", (L / 2 - 32) + "px");
+    var w = R.clientWidth, h = R.clientHeight, d = L - w;
+    R.classList.toggle("int", w >= 560 && h >= 480); // écran intérieur (même avec la barre d'onglets verticale) ; fermé : une colonne
+    if (w > h && d > 24 && d < L * 0.6) R.style.setProperty("--m", (L / 2 - 32) + "px");
     else R.style.removeProperty("--m");
   };
   calage();
