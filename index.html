@@ -100,6 +100,10 @@ footer a{color:var(--bleu2)}
 html:not(.verrou) body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(img/palais.jpg) 50% 72%/cover;pointer-events:none}
 /* photo en couleurs d'origine : fonds clairs derrière les textes du bas */
 html:not(.verrou) .legende,html:not(.verrou) footer{background:rgba(255,255,255,.86);border-radius:10px;padding:10px}
+/* encadré translucide derrière le titre, le score et la barre d'outils */
+html:not(.verrou) header,html:not(.verrou) .bar{background:rgba(255,255,255,.66);border-radius:12px;padding:10px}
+html:not(.verrou) .bar{margin:8px 0 12px}
+@media(min-width:640px){html.plie:not(.verrou) h1,html.plie:not(.verrou) .droite{background:rgba(255,255,255,.66);border-radius:12px;padding:10px}}
 #acces{display:none}
 html.verrou main{display:none}
 html.verrou #acces{display:flex;position:fixed;inset:0;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));text-align:center}
